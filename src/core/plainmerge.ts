@@ -1686,7 +1686,8 @@ class Edits {
       while (lead < items.length && items[lead].list === kind && (!lead || this.goesOn(items[lead - 1], items[lead]))) lead++
       const sep = this.between(P.item.from)
       const list = P.item.parent
-      const outer = listsOf(P.item).at(-1)!
+      // A menu or a loose li has no ul or ol to step outside. Insert beside the item itself.
+      const outer = listsOf(P.item).at(-1) ?? P.item
       const rest = apart(lead, items.length, placeAround(N && within(N.el, outer) ? list : outer))
       const inside = items.slice(0, lead).map((x) => x.html)
       const last = list.childNodes.filter((c) => c.nodeType === 1 && (c as LElement).tagName === 'LI').at(-1) === P.item

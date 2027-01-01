@@ -284,3 +284,14 @@ test('a list with a class whose items were all set out of it goes, and nothing i
   const { text, lost } = await edited('<ul>\n<li>a\n<ul class="x">\n<li>b</li>\n</ul>\n</li>\n<li>c</li>\n</ul>\n', [tab('b', -1)])
   expect([text, lost]).toEqual(['<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n</ul>\n', []])
 })
+
+for (const parent of ['menu', 'div', '']) {
+  test(`Enter between list items in ${parent || 'the document'} without a ul or ol (#1947)`, async () => {
+    const items = '<li>Copy</li><li>Paste</li>'
+    const src = '<p>Intro</p>' + (parent ? `<${parent}>${items}</${parent}>` : items)
+    const { text, lost, page, again } = await edited(src, [enter('Copy'), type((d) => next(d, 'Copy'), 'new')])
+    expect(tight(text)).toBe(src.replace('<li>Paste', '<li>new</li><li>Paste'))
+    expect(again).toEqual(page)
+    expect(lost).toHaveLength(0)
+  })
+}
